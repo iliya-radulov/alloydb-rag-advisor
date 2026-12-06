@@ -1,0 +1,2 @@
+llm_provider,llm_model,judge,markdown_sections,hybrid_search,reranker,top_k,chunk_size,chunk_overlap,faithfulness,answer_correctness,factual_recall(mode=recall),context_recall
+claude,claude-haiku-5-5,claude-sonnet-5-5,True,True,BAAI/bge-reranker-v2-m3,6,512,50,0.9795395714244559,0.6724645961914374,0.8157142857142856,0.8154761904761905

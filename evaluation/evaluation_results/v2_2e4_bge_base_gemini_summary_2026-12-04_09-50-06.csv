@@ -1,0 +1,2 @@
+llm_provider,llm_model,judge,markdown_sections,hybrid_search,reranker,top_k,chunk_size,chunk_overlap,faithfulness,answer_correctness,factual_recall(mode=recall),context_recall
+claude,claude-haiku-5-5,gemini-3.5-flash-lite,True,True,BAAI/bge-reranker-base,6,512,50,0.9905865048722191,0.5418241338456699,0.7892857142857143,0.8809523809523808

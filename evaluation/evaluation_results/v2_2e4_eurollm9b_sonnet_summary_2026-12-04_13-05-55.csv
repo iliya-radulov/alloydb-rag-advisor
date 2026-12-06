@@ -1,0 +1,2 @@
+llm_provider,llm_model,judge,markdown_sections,hybrid_search,reranker,top_k,chunk_size,chunk_overlap,faithfulness,answer_correctness,factual_recall(mode=recall),context_recall
+ollama,hf.co/bartowski/EuroLLM-9B-Instruct-GGUF,claude-sonnet-5-5,True,True,BAAI/bge-reranker-v2-m3,6,512,50,,,,

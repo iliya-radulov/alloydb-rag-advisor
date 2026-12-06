@@ -1,0 +1,48 @@
+# Secrets: keys and passwords live in .env only
+.env
+.env.*
+*.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+.cache/
+
+# OS
+.DS_Store
+__MACOSX/
+
+# Data, documents and anything that must not be published
+data/
+sources/
+local_storage/
+docs/
+course_notebooks/
+*.pdf
+*.docx
+*.epub
+
+# Vector stores and databases
+chroma*/
+storage/
+*.sqlite
+*.db
+
+# Model files
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.onnx
+
+# Logs
+*.log
+logs/
+
+# JavaScript
+node_modules/

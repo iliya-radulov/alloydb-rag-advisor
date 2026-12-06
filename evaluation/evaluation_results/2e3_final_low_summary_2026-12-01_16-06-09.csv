@@ -1,0 +1,2 @@
+llm_provider,llm_model,judge,markdown_sections,hybrid_search,reranker,top_k,chunk_size,chunk_overlap,faithfulness,answer_correctness,factual_recall(mode=recall),context_precision,context_recall
+claude,claude-haiku-5-5,claude-haiku-5-5,True,True,cross-encoder/ms-marco-MiniLM-L-6-v2,6,512,50,0.9641634387505892,0.560668988170298,0.8328571428571429,0.7662414965611585,0.8290816326530612

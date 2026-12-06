@@ -1,0 +1,2 @@
+llm_provider,llm_model,judge,markdown_sections,hybrid_search,reranker,top_k,chunk_size,chunk_overlap,faithfulness,answer_correctness,factual_recall(mode=recall),context_recall
+ollama,llama3.2:latest,claude-sonnet-5-5,True,True,BAAI/bge-reranker-v2-m3,6,512,50,0.8310324537740506,0.6420229197163821,0.43500000000000005,0.8452380952380951

@@ -1,0 +1,2 @@
+llm_provider,llm_model,judge,markdown_sections,hybrid_search,reranker,top_k,chunk_size,chunk_overlap,faithfulness,answer_correctness,factual_recall(mode=recall),context_recall
+ollama,thalhath/apertus:8b,gemini-3.5-flash-lite,True,True,BAAI/bge-reranker-v2-m3,6,512,50,0.7907751079873402,0.5187184046216756,0.4935714285714285,0.857142857142857

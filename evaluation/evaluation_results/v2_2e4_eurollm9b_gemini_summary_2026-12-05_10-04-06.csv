@@ -1,0 +1,2 @@
+llm_provider,llm_model,judge,markdown_sections,hybrid_search,reranker,top_k,chunk_size,chunk_overlap,faithfulness,answer_correctness,factual_recall(mode=recall),context_recall
+ollama,hf.co/bartowski/EuroLLM-9B-Instruct-GGUF,gemini-3.5-flash-lite,True,True,BAAI/bge-reranker-v2-m3,6,512,50,0.6769623233908949,0.4811977137457505,0.3007142857142857,0.8333333333333333

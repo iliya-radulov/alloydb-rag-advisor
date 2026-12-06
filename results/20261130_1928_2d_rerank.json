@@ -1,0 +1,634 @@
+{
+  "label": "2d_rerank",
+  "settings": {
+    "llm_provider": "claude",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "chunk_size": 512,
+    "chunk_overlap": 50,
+    "markdown_sections": true,
+    "doc_titles": true,
+    "hybrid_search": true,
+    "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "pool_k": 20,
+    "top_k": 6,
+    "llm_model": "claude-haiku-5-5"
+  },
+  "results": [
+    {
+      "q": 1,
+      "question": "Which three public computational-materials databases does AlloyDB Stage 1 cross-reference automatically, and what are the five engineering findings documented in the paper?",
+      "answer": "AlloyDB Stage 1 cross-references **three** public materials databases automatically. Every new composition is checked against them before it is logged (AlloyDBStage1.md, Architecture and Implementation / Multi-database literature cross-referencing):\n\n1. **Materials Project**, accessed through the official `mp-api` client. Its distinguishing data is DFT hull distance and text-mined synthesis recipes, and its coverage is oxide-heavy.\n2. **OQMD**, accessed through the OPTIMADE protocol. It has an `experimentally_known` flag and requires no API key.\n3. **Alexandria**, accessed through the OPTIMADE protocol. It is a much larger computational dataset (2.5M+ entries) and has no experimental flag.\n\nA fourth candidate, AFLOW, was evaluated and rejected (AlloyDBStage1.md, Architecture and Implementation / Multi-database literature cross-referencing).\n\nThe paper documents **five engineering findings** (AlloyDBStage1.md, Introduction and Engineering Validation and Lessons Learned):\n\n1. **A silent parsing ambiguity** (defect in the authors' own code)\n2. **A dependency-breaking partial edit** (defect in the authors' own code)\n3. **A numeric-type database bug** (defect in the authors' own code)\n4. **A credential-hygiene gap**, which the paper notes `.gitignore` alone did not close (defect in the authors' own code)\n5. **A dependency-level rejection:** the AFLOW third-party database client was discarded because it could silently corrupt results. Its client (v0.0.11) had not been meaningfully maintained since roughly 2017–2019, and it had three problems: a live HTTP 404 on its query endpoint, an unresolved AND/OR precedence ambiguity in the AFLUX filter syntax, and mutable-singleton filter objects that let a second `.filter()` call silently corrupt the first query's state (AlloyDBStage1.md, Engineering Validation and Lessons Learned / A dependency rejected for silent-corruption risk).\n\nThe excerpts name the first three defects and the credential-hygiene gap but do not describe their mechanisms or fixes in detail, so I can't say more about them from these documents. The full account is in Section 5 of the paper.",
+      "seconds": 5.6,
+      "sources": [
+        {
+          "source": "AlloyDBStage1.md",
+          "section": "Introduction",
+          "score": 6.8128,
+          "start": "**Contributions.**  1.  An open-source, end-to-end data-capture architecture for alloy syn"
+        },
+        {
+          "source": "AlloyDBStage1.md",
+          "section": "Conclusion and Future Work",
+          "score": 6.2166,
+          "start": "# Conclusion and Future Work  We presented Stage 1 of an open-source data infrastructure f"
+        },
+        {
+          "source": "AlloyDBStage1.md",
+          "section": "Architecture and Implementation / Multi-database literature cross-referencing",
+          "score": 5.8705,
+          "start": "## Multi-database literature cross-referencing  Every new composition is checked against t"
+        },
+        {
+          "source": "AlloyDBStage1.md",
+          "section": "Discussion and Limitations",
+          "score": 5.4602,
+          "start": "# Discussion and Limitations  **What this paper deliberately does not report.** Consistent"
+        },
+        {
+          "source": "AlloyDBStage1.md",
+          "section": "Engineering Validation and Lessons Learned",
+          "score": 5.317,
+          "start": "# Engineering Validation and Lessons Learned  We report five engineering findings in detai"
+        },
+        {
+          "source": "AlloyDBStage1.md",
+          "section": "Engineering Validation and Lessons Learned / A dependency rejected for silent-corruption risk",
+          "score": 5.2744,
+          "start": "## A dependency rejected for silent-corruption risk  **Context.** AFLOW was the fourth mat"
+        }
+      ]
+    },
+    {
+      "q": 2,
+      "question": "In the Nd₂Fe₁₄B binary CALPHAD ensemble, how many of the 84 combinations survived the strict 1 J/mol edge check, which assessment caused all six failures, and how much does re-admitting them shift the median and range?",
+      "answer": "**Survivors:** 78 of the 84 combinations survived the strict 1 J mol⁻¹ edge check, a survival rate of 92.9 % (AlloyDBStage4.md, Results / Survival). The protocol merges each set of three TDB files and checks that the merged description reproduces each binary edge within that tolerance (AlloyDBStage4.md, Method / Merge-then-edge-check protocol).\n\n**Cause of the six failures:** The six failures are all combinations of `FeB-19Wit` with `NdB-19Che` or `NdB-16Zho-corrected`, covering three Fe–Nd choices and two Nd–B choices (AlloyDBStage4.md, Results / Survival). Strictly, the trigger is the pairing rather than `FeB-19Wit` alone. `FeB-19Wit` is the only Fe–B file that uses the interstitial form, while the two Nd–B files used here are substitutional. The merge unites the constituents of shared phases, so FCC_A1 changes from (Fe)(B,VA) to (B,Fe,Nd)(B,VA). This adds four end-member parameters on the Fe–B edge without reporting a conflict. The Fe–B edge then deviates by 6.21 J mol⁻¹ at 1600 K, x_Fe = 0.95, and all six failing combinations show the same deviation at that point (AlloyDBStage4.md, Results / Failure mechanism). The supplementary diagnostics confirm that restoring the original `FeB-19Wit` constituents removes the deviation entirely (Supplementary_S2.md, diagnostic step 9).\n\n**Effect of re-admitting the six:** The worst deviation of the six is 6.2 J mol⁻¹. Re-admitting them at this relaxed tolerance (AlloyDBStage4.md, Results / Survival; sensitivity_relaxed.py in Supplementary_S2.md):\n- **Range:** the minimum and maximum of the threshold distribution are unchanged at all eight temperatures.\n- **Median:** it shifts by at most 0.07 kJ. For example, it moves from −8.76 to −8.69 kJ at 1600 K.\n- **Position:** the six lie between the 13th and 97th percentiles of the strict ensemble.\n\nThe authors conclude that the results do not depend on the edge-check tolerance. They also note that the headline 92.9 % survival rate does depend on that tolerance (AlloyDBStage4.md, Discussion / Limitations).",
+      "seconds": 6.8,
+      "sources": [
+        {
+          "source": "AlloyDBStage4.md",
+          "section": "Results / Survival",
+          "score": 4.0554,
+          "start": "## Survival  Of the 84 candidate combinations, 78 (92.9 %) survive the merge-then-edge-che"
+        },
+        {
+          "source": "AlloyDBStage4.md",
+          "section": "Discussion / Limitations",
+          "score": 2.6908,
+          "start": "## Limitations  - The ensemble is binary-only. Full ternary interactions are not modelled."
+        },
+        {
+          "source": "AlloyDBStage4.md",
+          "section": "Method / Merge-then-edge-check protocol",
+          "score": 1.9409,
+          "start": "## Merge-then-edge-check protocol  For each of the 84 combinations we:  1.  Merge the thre"
+        },
+        {
+          "source": "AlloyDBStage4.md",
+          "section": "Results / Failure mechanism",
+          "score": 0.9537,
+          "start": "`FeB-19Wit` is the only Fe–B file using the interstitial form; the other six use the subst"
+        },
+        {
+          "source": "Supplementary_S2.md",
+          "section": "An ensemble of open binary CALPHAD assessments quantifies the uncertainty of the $\\mathrm{Nd}_{2}\\mathrm{Fe}_{14}\\mathrm{B}$ feasibility threshold and surfaces inconsistencies invisible to single-assessment users / Diagnostic Analysis of the $\\mathrm{Nd}_{2}\\mathrm{Fe}_{14}\\mathrm{B}$ Feasibility Threshold",
+          "score": 0.7835,
+          "start": "| Fe–B edge: $6.2~\\mathrm{J\\,mol^{-1}}$ at 1600 K, $x_{\\mathrm{Fe}}=0.95$; Fe–Nd $0.0~\\mat"
+        },
+        {
+          "source": "AlloyDBStage4.md",
+          "section": "Results / Failure mechanism",
+          "score": 0.7622,
+          "start": "Restoring the constituents of `FeB-19Wit` on the three merged phases removes the deviation"
+        }
+      ]
+    },
+    {
+      "q": 3,
+      "question": "When reconstructing Feng et al. (2023) for La–Fe–Si from Table 5, which phases had transcription sign errors, and what defect caused the spurious +84.7 kJ/mol-atom driving force?",
+      "answer": "According to AlloyDBStage4B.md, the transcription check of Feng et al. (2023) Table 5 found three sign errors in the working copy, all in the τ₄, τ₅ and τ₆ rows. The cubic and tetragonal 1:13 phases τ₁ and τ₂ had no transcription errors. The same source says the printed table is unambiguous, so these errors belong to the working copy and not to the published assessment.\n\nThe spurious +84.7 kJ/mol-atom driving force had a different cause. AlloyDBStage4B.md identifies it as a defect in the authors' own merge builder, which dropped the pure-element terms. The corrected build gives a driving force of 1.76 kJ/mol-atom. The self-contained build gave 1761 J/mol-atom, and the FeSi-12Ohn combination matched it at 1762 J/mol-atom. The document describes the FeSi-12Ohn build as the faithful one because the Fe–Si parameters printed in Table 5 are those of FeSi-12Ohn. Across the 20 combinations of binary files, the corrected driving force ranged from 1.76 to 5.56 kJ/mol-atom, with a mean of 3.71 kJ/mol-atom (AlloyDBStage4B.md).\n\nAlloyDBStage4B.md also notes that an earlier check wrongly declared the merge faithful. That check compared the formation energy of τ₁ and found agreement to 0.2 J/mol-atom, but that quantity does not depend on the solution-phase references, so it could not detect the defect. The physical bound that no equilibrium should lie above the pure-element mixture found the error within minutes. The document recommends applying this check after every merge or transcription.",
+      "seconds": 3.6,
+      "sources": [
+        {
+          "source": "AlloyDBStage4B.md",
+          "section": "Abstract",
+          "score": 6.0496,
+          "start": "# Abstract  Thermodynamic descriptions of La(Fe,Si)₁₃ magnetocaloric alloys exist as CALPH"
+        },
+        {
+          "source": "AlloyDBStage4B.md",
+          "section": "2. Reconstruction and transcription check / 2.5 B2/D0₃ ordering of Fe–Si",
+          "score": 4.7849,
+          "start": "In pycalphad 0.11.2 this reproduces the two-sublattice and four-sublattice results of the "
+        },
+        {
+          "source": "AlloyDBStage4B.md",
+          "section": "2. Reconstruction and transcription check / 2.3 A defect in our own merge builder",
+          "score": 4.4109,
+          "start": "2023, Zhou et al. 2010, Ohnuma et al. 2012; FeSi-17Cui is Cui and Jung 2017) with the Fe-s"
+        },
+        {
+          "source": "AlloyDBStage4B.md",
+          "section": "2. Reconstruction and transcription check / 2.5 B2/D0₃ ordering of Fe–Si",
+          "score": 4.3745,
+          "start": "## 2.5 B2/D0₃ ordering of Fe–Si  Table 5 prints the BCC_B2 block and the four-sublattice D"
+        },
+        {
+          "source": "AlloyDBStage4B.md",
+          "section": "4. Attempted re-optimisation of τ₁ and τ₂",
+          "score": 4.1663,
+          "start": "The published assessment may also already have used these data: Feng et al. (2023) cite Ni"
+        },
+        {
+          "source": "AlloyDBStage4B.md",
+          "section": "1. Introduction",
+          "score": 4.1122,
+          "start": "# 1. Introduction  La(Fe,Si)₁₃ alloys are among the best-studied magnetocaloric materials,"
+        }
+      ]
+    },
+    {
+      "q": 4,
+      "question": "Why did Ni–Mn–Sn fail the pre-registered gates, and what exact parameter conflict explains 112 of the 130 combination failures?",
+      "answer": "Ni–Mn–Sn failed all three pre-registered gates. The main cause is a conflicting description of the fcc-Sn lattice stability in the input files. The conflict explains 112 of the 130 combination failures (AlloyDBStage4A.md).\n\n**Gate results** (AlloyDBStage4A.md)\n\n| Gate | Result | Criterion | Verdict |\n|:---|:---|:---|:---|\n| G1 survival | 24 of 154 (16 %); the 130 failures split into 112 + 18 | at least 40 | fail |\n| G2 lineages | Mn–Ni 3, Ni–Sn 1, Mn–Sn 2 | at least 2 on each edge | fail (Ni–Sn) |\n| G3 informativeness, 1000 K | S = 1.29, N = 0.96, S/N = 1.35 | S ≥ 2N | fail |\n\nS and N are in kJ mol⁻¹. The ratio is 1.65 at 800 K and 1.38 at 1200 K, and a lineage-balanced variant also fails. The Spearman correlation test was not run, because the script refuses to run after a failed gate. The edge check itself finished cleanly, with 1080 rows and no failed or fallback points, so the low survival is not a software failure.\n\n**The parameter conflict**\n\nThe two sources define the lattice stability of fcc Sn differently (AlloyDBStage4A.md):\n\n- **89Fec value (Fecht et al.):** +GHSERSN + 5510 − 8.46·T. The eight Ni–Sn files that carry it are not named in the excerpts. Combinations containing one of them account for the 112 failures (8 × 7 × 2).\n- **91Din value (Dinsdale):** +GHSERSN + 4150 − 5.2·T. The other three Ni–Sn files (99Gho, 03Mie, 05Liu) and both Mn–Sn files use it.\n\nThe two values differ by 1360 − 3.26·T J mol⁻¹, about 1.2 kJ mol⁻¹ of Sn at 800 K.\n\nWhen the 89Fec value is in the merged database, fcc Sn competes with the Mn–Sn compounds and the Mn–Sn edge is no longer reproduced, with energy differences of −19.6 to −545 J mol⁻¹. Every merged database carries the value of its own Ni–Sn file. The failure shows up on the Mn–Sn edge because that edge is checked against its own source file, which carries the 91Din value.\n\nA single swap isolates the effect. With the Mn–Ni file (01Mie) and the Mn–Sn file (01Mie) fixed, the combination with Ni–Sn 03Mie passes. The one with Ni–Sn 04Liu fails, with 7 points off on the Mn–Sn edge and a largest difference of 315 J mol⁻¹.\n\n**The other 18 failures** are not explained by this conflict. They are Mn–Ni combinations with 07Fra, its variant, and 19Wal. They fail through ordered/disordered fcc labels at energy differences of 0.001 J mol⁻¹ or less (AlloyDBStage4A.md).\n\n**Interpretation.** The authors call the cause post-hoc and descriptive, and say it does not change the verdict. The G2 failure matters here: the surviving ensemble had only one Ni–Sn lineage, so its spread did not measure disagreement between assessments. The authors also say the gate failed under every wording of the criteria used from 17 to 18 November, and that no criterion or threshold changed after the result. They note one deviation from their own procedure: the run happened before the note was frozen and hashed (AlloyDBStage4A.md).",
+      "seconds": 8.4,
+      "sources": [
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Negative gates / Ni–Mn–Sn",
+          "score": 5.4267,
+          "start": "Failures on that edge occur only with the eight files, and the survivors share the other v"
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Negative gates / Ni–Mn–Sn",
+          "score": 4.0931,
+          "start": "## Ni–Mn–Sn  **Question and design.** Does the ensemble median threshold at 1000 K correla"
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Cross-system lessons",
+          "score": 3.5188,
+          "start": "In Al–Fe–Mn one edge carries 94–99 % of the variance at every temperature, because file se"
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Negative gates / Ni–Mn–Sn",
+          "score": 3.2386,
+          "start": "The ratio is 1.65 at 800 K and 1.38 at 1200 K. A lineage-balanced variant also fails. The "
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Cross-system lessons",
+          "score": 3.0253,
+          "start": "It also shows why G2 matters. The surviving ensemble had one Ni–Sn lineage, so its spread "
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Negative gates / Ni–Mn–Sn",
+          "score": 2.191,
+          "start": "No criterion, number or rule changed after the result, and the gate failed under every wor"
+        }
+      ]
+    },
+    {
+      "q": 5,
+      "question": "In the Cr–Fe–Ni Pilot-M study, which gates passed, which failed, and does the outcome show that σ-phase sublattice conventions do not matter?",
+      "answer": "**Gate results:** In the Cr–Fe–Ni Pilot-M study, G1 and G2 passed and G3 failed (AlloyDBStage4A.md).\n\n- **G1 survival:** 81 of 288 combinations survived (28 %), against a criterion of at least 60. **Pass.**\n- **G2 coverage:** The best file per class A, B and C had 15, 15 and 17 survivors, against a criterion of at least 5 each. **Pass.**\n- **G3 σ visible at 900 K:** 0 of 81 survivors had S > 0.05 kJ mol⁻¹, against a criterion of at least 80 %. **Fail.**\n\n(AlloyDBStage4A.md)\n\n**Does this show that σ-phase sublattice conventions do not matter?** No. The study does not establish that, and the source separates the two conclusions explicitly. The class analysis was not run, because the G3 failure meant the observable was not active at the chosen point (AlloyDBStage4A.md).\n\n- σ appeared in the equilibrium at the target composition in only 4 of 81 survivors at 900 K and in none at 1000 K. Where it was present, S was positive but at most 5 × 10⁻⁵ kJ mol⁻¹. (AlloyDBStage4A.md)\n- A post-hoc diagnosis (which did not change the gate) found that at Cr 0.45, Fe 0.45, Ni 0.10 the equilibrium is mostly bcc + fcc or bcc + ordered L1₂. Adding 10 at. % Ni brings in fcc and removes σ from the stable set. The σ phase lies about 2 to 190 J mol⁻¹ above the stable pair. (AlloyDBStage4A.md)\n- The source concludes that, in the merged databases of this file set, σ is not stable at this composition for any Cr–Fe description, so S cannot discriminate between conventions here. (AlloyDBStage4A.md)\n\nThe source also states that whether the convention matters elsewhere in composition and temperature is **unanswered, not answered \"no\"**. On the Cr–Fe binary itself, S was measurable (0.04–0.58 kJ mol⁻¹ at x_Cr = 0.45–0.50), so the G3 failure comes from the 10 at. % Ni, not from the scale of the observable. A follow-up at another point would need to be a new pre-registered experiment. (AlloyDBStage4A.md)",
+      "seconds": 5.6,
+      "sources": [
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Negative gates / Cr–Fe–Ni (methods pilot)",
+          "score": 3.7661,
+          "start": "## Cr–Fe–Ni (methods pilot)  **Question and design.** This pilot asks a methods question, "
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Cross-system lessons",
+          "score": 1.7736,
+          "start": "It also shows why G2 matters. The surviving ensemble had one Ni–Sn lineage, so its spread "
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Negative gates / Cr–Fe–Ni (methods pilot)",
+          "score": 1.2345,
+          "start": "The class analysis was not run. Before recording the result we checked that it was a resul"
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Negative gates / Cr–Fe–Ni (methods pilot)",
+          "score": 1.1036,
+          "start": "**What it says.** In the merged databases of this file set, $\\sigma$ is not stable at this"
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Cross-system lessons",
+          "score": 0.9566,
+          "start": "# Cross-system lessons  The four systems differ in how many combinations survive and in wh"
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Conclusions",
+          "score": 0.3832,
+          "start": "# Conclusions  An ensemble of published binary assessments turns a single hidden uncertain"
+        }
+      ]
+    },
+    {
+      "q": 6,
+      "question": "Why does Al–Fe–Mn have 78/144 survivors in the Protocol Paper but 313/594 survivors in the Stage 5 Technical Note, and can those two survival counts be compared directly?",
+      "answer": "The two counts differ because the two studies used different file selections, so they describe different populations and should not be compared directly.\n\n**Why the counts differ**\n\n- **Stage 4 (78/144, 54 %):** The Stage 4 paper restricted the Al–Fe–Mn file set by hand. One of the rules was to keep only files that carry the sublattice model of the target phase. That produced 144 combinations, of which 78 survived (AlloyDBStage4A.md; the 78/144 and 54 % figures are as cited in AlloyDBStage5.md).\n- **Stage 5 (313/594):** The Stage 5 audit applied only its general exclusion rules (Section 2) to a larger file collection. It accepted 11, 9 and 6 files on the Al–Fe, Al–Mn and Fe–Mn edges, after excluding two third-generation Fe–Mn assessments. That gives 594 combinations, and 313 survive (AlloyDBStage5.md; the 313/594 figure is also in the Reproducibility section of AlloyDBStage5.md).\n\nMore files enter the Stage 5 set, and the edge check decides which combinations survive. The survivor counts are therefore not comparable (AlloyDBStage5.md).\n\n**Other details from the sources**\n\n- In Al–Fe–Mn, FeMn-89Lee fails the edge check in every combination (AlloyDBStage5.md).\n- The Stage 4 paper notes that file count is not independence. In Al–Fe–Mn, one edge carried 94–99 % of the variance at every temperature because file selection had collapsed another edge to a single lineage (AlloyDBStage4A.md). The larger Stage 5 collection may contain more files from the same lineages, so 313 survivors should not be read as 313 independent assessments.\n- The Stage 4 limitations section says \"The 78 survivors of Nd–Fe–B and of Al–Fe–Mn.\" This conflicts with the Stage 5 note, which gives 78/84 for Nd–Fe–B and 313/594 for Al–Fe–Mn (AlloyDBStage4A.md; AlloyDBStage5.md). Since Stage 5 is the later document, I have used its figures. The Stage 4 sentence appears to be an error.\n\n**Summary:** The Stage 4 and Stage 5 Al–Fe–Mn survivor counts come from different file selections and different denominators. Only the percentages look similar (54 % and about 53 %), and the Stage 5 note explicitly says the counts cannot be compared.",
+      "seconds": 8.1,
+      "sources": [
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Results from the frozen runs",
+          "score": 3.8202,
+          "start": "Targets: Nd$_2$Fe$_{14}$B (Fe 0.8235, Nd 0.1176, B 0.0588), Al$_{16}$Fe$_5$Mn$_5$ (0.6154,"
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Cross-system lessons",
+          "score": 2.5994,
+          "start": "In Al–Fe–Mn one edge carries 94–99 % of the variance at every temperature, because file se"
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Cross-system lessons",
+          "score": 1.789,
+          "start": "It also shows why G2 matters. The surviving ensemble had one Ni–Sn lineage, so its spread "
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Limitations",
+          "score": 1.0023,
+          "start": "# Limitations  - **Only two of the four systems were gated in advance.** Nd–Fe–B and Al–Fe"
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Protocol / Pre-registered gates",
+          "score": 0.7474,
+          "start": "## Pre-registered gates  After the edge check and the observable, and before any interpret"
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Reproducibility",
+          "score": 0.7466,
+          "start": "** The current code (after the contract changes; Python 3.13, pycalphad 0.11.2) re-ran all"
+        }
+      ]
+    },
+    {
+      "q": 7,
+      "question": "Where does the earlier Stage 3 Nd₂Fe₁₄B threshold (−9.2 kJ/mol-atom at 800 K) sit relative to the 78-survivor ensemble and the two full ternary assessments (Hallemans 1995 and Chen 2019)?",
+      "answer": "The Stage 3 value sits at the more-negative extreme of the ensemble, just beyond the Chen 2019 ternary.\n\n**Ordering at 800 K (AlloyDBStage4.md):**\n- **Stage 3 single value:** −9.20 kJ mol⁻¹. This is the earlier figure from a single merged binary description (AlloyDBStage4.md).\n- **Chen 2019 ternary:** −9.10 kJ mol⁻¹, roughly one histogram bin more negative than the ensemble median (AlloyDBStage4.md).\n- **Ensemble median (78 members):** −8.79 kJ mol⁻¹ (AlloyDBStage4.md).\n- **Hallemans 1995 ternary:** coincides with the ensemble median to within 0.01 kJ mol⁻¹ at 800 K (AlloyDBStage4.md).\n\n**Within the ensemble:** The ensemble range is −9.26 to −8.33 kJ mol⁻¹ (AlloyDBStage4.md). The Stage 3 value lies in the most-negative histogram bin, between the Chen 2019 ternary (−9.10) and the ensemble minimum (−9.26). It is 0.41 kJ mol⁻¹ below the median. The Stage 4 paper concludes that a typical open-assessment combination gives a threshold about 0.4 kJ mol⁻¹ less negative than the Stage 3 value, so the Stage 3 result was an honest outcome of its specific binary choice but not a typical one (AlloyDBStage4.md).\n\n**Relative to the two ternaries:** The Stage 3 value is about 0.10 kJ mol⁻¹ more negative than Chen 2019 and about 0.59 kJ mol⁻¹ more negative than Hallemans 1995 at 800 K. Both ternary references fall well inside the ensemble range (AlloyDBStage4.md).\n\n**Note on an earlier figure:** AlloyDBStage3.md reported binary-only thresholds of −8.4 and −8.7 kJ mol⁻¹ at 800 K for the binaries of the Hallemans and Chen assessments, with their ternary phases removed. Those are a different quantity from the full ternary assessment thresholds used in AlloyDBStage4.md, so they should not be compared directly with the −9.10 and median values above. Where the two stages differ, I have given priority to the later Stage 4 figures.",
+      "seconds": 7.1,
+      "sources": [
+        {
+          "source": "AlloyDBStage4.md",
+          "section": "Discussion / The Stage 3 single value, reinterpreted",
+          "score": 3.2175,
+          "start": "## The Stage 3 single value, reinterpreted  In Stage 3 we reported a feasibility threshold"
+        },
+        {
+          "source": "AlloyDBStage4.md",
+          "section": "Results / Comparison with full ternary assessments",
+          "score": 3.1433,
+          "start": "Three features of the comparison are worth emphasising.  1.  **At low temperature, both te"
+        },
+        {
+          "source": "AlloyDBStage4.md",
+          "section": "Results / Comparison with full ternary assessments",
+          "score": 1.8359,
+          "start": "Future readers of the Stage 3 paper should carry this context.  3.  **At high temperature "
+        },
+        {
+          "source": "AlloyDBStage3.md",
+          "section": "Feasibility Screen for a Missing Ternary Phase / Dependence on the binary descriptions",
+          "score": 1.6178,
+          "start": "Despite the different phases, the energies are close: between 800 and 1500 K the SGTE thre"
+        },
+        {
+          "source": "AlloyDBStage3.md",
+          "section": "Feasibility Screen for a Missing Ternary Phase / Dependence on the binary descriptions",
+          "score": 1.3712,
+          "start": "## Dependence on the binary descriptions  The threshold is a property of the binary descri"
+        },
+        {
+          "source": "Supplementary_S1.md",
+          "section": "An ensemble of open binary CALPHAD assessments quantifies the uncertainty of the $\\mathrm{Nd}_{2}\\mathrm{Fe}_{14}\\mathrm{B}$ feasibility threshold and surfaces inconsistencies invisible to single-assessment users / Binary CALPHAD assessments used in the ensemble and their SHA-256 digests.",
+          "score": 0.6272,
+          "start": "* A second copy of the Chen 2019 file (`old_tdb/Nd-Fe-B.TDB`, SHA-256 `97074741db5bce56954"
+        }
+      ]
+    },
+    {
+      "q": 8,
+      "question": "Compare how variance attribution across binary edges, temperature trend of the spread, and placement of full ternary assessments differ between Nd–Fe–B and Al–Fe–Mn.",
+      "answer": "## Nd–Fe–B vs. Al–Fe–Mn: variance attribution, spread trend, and ternary placement\n\nThe two systems are described in two source files. Nd–Fe–B appears in both AlloyDBStage4.md (the Nd₂Fe₁₄B feasibility-threshold study) and AlloyDBStage4A.md (the pre-registered stop-rule protocol). Al–Fe–Mn appears only in AlloyDBStage4A.md. No excerpt comes from a later stage, so no stage-precedence conflict arises.\n\n| Aspect | Nd–Fe–B | Al–Fe–Mn |\n|---|---|---|\n| Variance attribution | Edge-level, additive model (AlloyDBStage4.md) | File-level, permutation test (AlloyDBStage4A.md) |\n| Spread vs. temperature | Grows about 2.5× from 800 K to 1600 K | Shrinks from 1.53 to 0.26 kJ mol⁻¹ |\n| Full ternaries | Above the ensemble median from 1200 K upward | In the low tail, below the whole ensemble at 1200 K |\n\n### Variance attribution across binary edges\n\n- **Nd–Fe–B, edge level (AlloyDBStage4.md):** An additive model with the three edge choices as categorical factors explains the variance. At 800 K the Fe–Nd choice accounts for 51%, Fe–B for 26% and Nd–B for 20%, with interactions at 4%. At 1000 K the shares are 30% (Fe–Nd), 36% (Fe–B) and 26% (Nd–B), with interactions at 7%. From 1300 K upward Fe–B dominates, at 67%, 58%, 56% and 66% for 1300, 1375, 1450 and 1600 K.\n- **Nd–Fe–B, file level (AlloyDBStage4A.md):** File identity on one edge explains 92.5–98.3% of threshold variance across six temperatures, with interactions at 2–8%. A permutation test gives p < 0.0005 at every temperature. The dominant edge is Fe–Nd at 800 K and Fe–B from 1000 K upward.\n- **Al–Fe–Mn (AlloyDBStage4A.md):** The excerpt gives no variance-attribution shares. It only notes that restricting an edge to one model class can restrict it to one lineage, and that a predicted count of at most 24 threshold values at 800 K was wrong, since 31 were observed.\n\nBecause AlloyDBStage4.md uses edge choice and AlloyDBStage4A.md uses file identity, the percentages are not directly comparable.\n\n### Temperature trend of the spread\n\n- **Nd–Fe–B:** The spread grows by a factor of about 2.5 between 800 K and 1600 K. The source attributes this to the loss of calorimetric constraint at high temperature and to accumulated extrapolation uncertainty in the binary assessments (AlloyDBStage4.md).\n- **Al–Fe–Mn:** The spread shrinks with temperature, which the source calls \"the opposite of Nd–Fe–B\" (AlloyDBStage4A.md). At 1400 K the competing assemblage already contains liquid, and at 1600 K it is liquid. The source says the caution applies above 1375 K but that the liquid effect was not tested (AlloyDBStage4A.md).\n\n### Placement of full ternary assessments\n\n- **Nd–Fe–B:** At 800–1100 K, Hallemans 1995 lies within 0.04 kJ of the median and Chen 2019 is at or below it. From 1200 K upward both ternaries lie above the median, with offsets of 0.05–0.33 kJ for Hallemans and 0.13–0.75 kJ for Chen. Chen lies at the 81st–87th percentile across 1375–1600 K. Both stay inside the ensemble range (AlloyDBStage4.md; AlloyDBStage4A.md). The source attributes this to a modelling asymmetry: the full ternaries use a Nd₂Fe₁₄B-specific Gibbs-energy function, while the binary ensemble treats the compound as a hypothetical line compound (AlloyDBStage4.md).\n- **Al–Fe–Mn:** With the Fe-containing terms of the target phase removed, the two full ternaries sit at the 10th percentile of the ensemble at 800 K and below the whole ensemble at 1200 K, by 114 and 42 J mol⁻¹. Against an ensemble member built from Lindahl's own binary parents, they differ by at most 0.16 kJ mol⁻¹, always toward more negative energy. The source says ternary interaction parameters only lower the energy of the competing assemblage, so binary-only ensembles underestimate its stabilisation by 0.04–0.2 kJ mol⁻¹ (AlloyDBStage4A.md).\n\nThe source concludes that the placement of full ternaries does not transfer between the two systems. In Nd–Fe–B they sit on the less-negative side of the median at high temperature, while in Al–Fe–Mn they sit in the low tail (AlloyDBStage4A.md).",
+      "seconds": 11.6,
+      "sources": [
+        {
+          "source": "AlloyDBStage4.md",
+          "section": "Results / Comparison with full ternary assessments",
+          "score": 3.5488,
+          "start": "Both framings are internally consistent. The ensemble’s picture of uncertainty is itself t"
+        },
+        {
+          "source": "AlloyDBStage4.md",
+          "section": "Results / Comparison with full ternary assessments",
+          "score": 2.4731,
+          "start": "Future readers of the Stage 3 paper should carry this context.  3.  **At high temperature "
+        },
+        {
+          "source": "AlloyDBStage4.md",
+          "section": "Results / Distribution of the feasibility threshold",
+          "score": 1.6343,
+          "start": "00$ | $-6.33$ | $2.22$ | | 1600      | $-9.87$ | $-9.34$ | $-8.76$ | $-8.38$ | $-7.51$ | $"
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Informative systems / Nd–Fe–B (reference case)",
+          "score": 1.6291,
+          "start": "Thirteen of the 14 files stay below 0.26 kJ mol<sup>$-1$</sup>. The file behind the six me"
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Informative systems / Al–Fe–Mn (transfer to a system with many ordered phases)",
+          "score": 1.5863,
+          "start": "Restricting an edge to one model class can restrict it to one lineage as well.  The spread"
+        },
+        {
+          "source": "AlloyDBStage4.md",
+          "section": "Results / Comparison with full ternary assessments",
+          "score": 1.3574,
+          "start": "Three features of the comparison are worth emphasising.  1.  **At low temperature, both te"
+        }
+      ]
+    },
+    {
+      "q": 9,
+      "question": "How does Stage 5 classify a `nearest_prototype` such as LaFe₉Si₄ (`mp-662529`) for target La₇.₁Fe₈₂.₁Si₁₀.₈, and why did earlier displays show a −19.9 kJ/mol-atom margin instead of −4.55?",
+      "answer": "**Classification of the nearest prototype**\n\nLaFe₉Si₄ (mp-662529) enters the screen as a `nearest_prototype`, not an `exact_match`. Its composition differs from the target La₇.₁Fe₈₂.₁Si₁₀.₈ by a Euclidean distance of 0.252, which is within the 0.16 limit only after site grouping (Fe,Si). The entry is kept because it has the closest composition among the candidates that pass the minority-element rules (AlloyDBStage5.md).\n\nStage 5 never gives a nearest prototype a stability class at the target. Its row is marked `prototype_indicative_only` with `comparable = FALSE`. It carries a `verdict_at_prototype` instead, which is the class of the candidate measured against the band at the prototype's own composition (AlloyDBStage5.md).\n\nThe frozen screening run (24 November 2026, file `screen_Fe-La-Si_La7.1Fe82.1Si10.8_sitegroup_FE-SI.json`) reports the following at 800 K, in kJ mol⁻¹ atom⁻¹ (AlloyDBStage5.md):\n\n- ΔG_f^SISSO = −37.68\n- Band at the prototype: median −33.13, [p05 −35.06, p95 −31.21]\n- Margin = −4.55\n- Class at the prototype: stable to 1300 K; borderline from 1375 K\n\nBecause the entry is not the target, this result describes the LaFe₉Si₄ structure type at its own composition. It is not a verdict on the target. The same source adds that the grouped distance of 0.001 only shows that the Fe+Si totals agree, so the 0.252 Euclidean distance is shown alongside it. Any value tied to the prototype's composition is marked with ‡.\n\n**Why the earlier display showed −19.9 instead of −4.55**\n\nThe −19.9 kJ mol⁻¹ atom⁻¹ figure (at 800 K) came from an earlier display. That display compared the prototype's ΔG_f^SISSO with the band evaluated at the target composition, not at the prototype's composition. The result was a composition-mismatch artifact, not a physical margin (AlloyDBStage5.md).\n\nThe current version evaluates the band at the prototype's own composition, which gives −4.55. The document says the large negative margins \"no longer occur\" for this reason. The rule is set out in Section 3, first decision, which is referenced but not included in the excerpts I have.\n\nPer the rule to prefer the later stage, the Stage 5 Technical Note v1.1 behaviour (−4.55 at the prototype's composition) replaces the earlier display. The excerpts do not state the class shown in the earlier display, so I can't say what it was.",
+      "seconds": 7.2,
+      "sources": [
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Prototype handling and display",
+          "score": 3.5272,
+          "start": "# Prototype handling and display  An `exact_match` has the target composition (distance $\\"
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Results from the frozen runs",
+          "score": 0.7548,
+          "start": "In Fe–La–Si, FeSi-91Lac-LB fails it in all four of its combinations.  Table: La$_{7.1}$Fe$"
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Results from the frozen runs",
+          "score": 0.406,
+          "start": "** The three entries are tetragonal ($I4/mcm$) and monoclinic ($C2/m$), as recorded in the"
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Limitations",
+          "score": -2.7683,
+          "start": "# Limitations  - **Binary competitors only.** The candidate energy is a DFT value and alre"
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Purpose",
+          "score": -4.5073,
+          "start": "# Purpose  Stage 5 compares two energies on one axis (kJ mol$^{-1}$ atom$^{-1}$, relative "
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Temperature calibration of the SISSO term (27 November 2026)",
+          "score": -5.1455,
+          "start": "The $+15$ of Nd$_2$Fe$_{14}$B is larger than any slope in the set.  | Quantity | Slope (J "
+        }
+      ]
+    },
+    {
+      "q": 10,
+      "question": "Does the merge order of binary TDB files affect Stage 5 survival counts? Give the concrete example reported in the Technical Note.",
+      "answer": "Yes. In Stage 5, merge order changes the survival count. The Technical Note gives a concrete Nd–Fe–B example:\n\n- **Stage 5 order (edges 1–2, 1–3, 2–3, following the element list):** 78 of 84 combinations survive (AlloyDBStage5.md, Pipeline, step 2; Results from the frozen runs).\n- **Alphabetical order, same data:** 52 of 84 survive (AlloyDBStage5.md, Results from the frozen runs).\n\nThe cause is that the three files are merged in sequence and \"on conflicting parameters the first file wins, so the order is part of the specification\" (AlloyDBStage5.md, Pipeline, step 2). The alphabetical run therefore lost 26 combinations that the specified order keeps. The reproducibility section confirms that the frozen results depend on this order: the merge order is stored in each report, and the re-run reproduced the same survivors, 16/20, 78/84 and 313/594 (AlloyDBStage5.md, Reproducibility).\n\nTwo other points from the excerpts:\n\n- **Earlier stage disagreement:** AlloyDBStage3.md says the module sorts the files by name before merging, so the result \"does not depend on the order in which the user types the elements.\" That statement concerns the order the user types the elements, not the edge order used in the Stage 5 ensemble, and the excerpts show that the merge order can still change the outcome. Per the stated precedence rule, I'm treating the Stage 5 account as authoritative here.\n- **Stage 4 comparison:** AlloyDBStage4A.md reports that the Nd–Fe–B first run used the strict 1 J mol⁻¹ edge check without fallback, and that a rerun with rule v2 in the same merge order gives the same 78 survivors and the same six failures. This does not involve the alphabetical comparison.",
+      "seconds": 5.7,
+      "sources": [
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Pipeline",
+          "score": 4.4371,
+          "start": "# Pipeline  1.  **Audit.** For the three binary edges, every open assessment (TDB file) is"
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Results from the frozen runs",
+          "score": 3.6765,
+          "start": "Targets: Nd$_2$Fe$_{14}$B (Fe 0.8235, Nd 0.1176, B 0.0588), Al$_{16}$Fe$_5$Mn$_5$ (0.6154,"
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Reproducibility",
+          "score": 1.9312,
+          "start": "** The current code (after the contract changes; Python 3.13, pycalphad 0.11.2) re-ran all"
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Reproducibility",
+          "score": 1.8147,
+          "start": "# Reproducibility  - **Code and version.** Tag `v5.0-stage5`; engine rules version `stage5"
+        },
+        {
+          "source": "AlloyDBStage3.md",
+          "section": "CALPHAD Module / Selecting and merging binary assessments",
+          "score": 0.9315,
+          "start": "## Selecting and merging binary assessments  The module takes any three elements, finds th"
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Cross-system lessons",
+          "score": 0.6007,
+          "start": "In Al–Fe–Mn one edge carries 94–99 % of the variance at every temperature, because file se"
+        }
+      ]
+    },
+    {
+      "q": 11,
+      "question": "What was the result of the pre-registered 27 November SISSO temperature-slope calibration on nine binary intermetallics, why was the correction rejected, and what dominated the residuals?",
+      "answer": "**Result:** The pre-registered calibration did not support a common temperature correction to the SISSO term. The fitted slope was α = +1.56 J mol⁻¹ atom⁻¹ K⁻¹, with scatter SD 6.72. The mean MAE fell only from 3.715 to 3.712 kJ mol⁻¹ atom⁻¹, a gain of +0.003 against the required 1.5. The largest single-compound worsening was 0.666 kJ mol⁻¹ atom⁻¹. SISSO therefore stays uncorrected in Stage 5. (AlloyDBStage5.md)\n\nThe study used nine stoichiometric binary intermetallics with 68 compound–temperature points between 800 and 1600 K. Each compound got an ordinary least-squares slope of the residual (ΔG_f^SISSO − ΔG_f^CALPHAD) against T, and α was the unweighted mean of those slopes, anchored at 800 K. (AlloyDBStage5.md)\n\n**Why it was rejected:** The decision rule (v1.4), fixed before the run, required two things: the MAE must fall by at least 1.5 kJ mol⁻¹ atom⁻¹, and no compound may worsen by more than the mean gain. The correction failed the first condition by a wide margin. (AlloyDBStage5.md) The note also reports that the result is not robust to the sensitivity checks, though none of them changes the decision. Excluding Fe₃Si gives α = +0.27, restricting to 800–1300 K gives α = −0.42, and leave-one-out changes the MAE by +0.18 kJ mol⁻¹ atom⁻¹ on average, with four of nine compounds worsening. (AlloyDBStage5.md) The per-compound slopes have no common sign: six are positive and three negative, ranging from −7.3 to +11.9. (AlloyDBStage5.md)\n\n**What dominated the residuals:** The error was mainly an offset, not a slope. The mean absolute residual at 800 K was 2.8 kJ mol⁻¹ atom⁻¹, and the mean MAE over the grid was 3.7, both before any temperature correction. CoSi alone sits at about −9 to −12 kJ mol⁻¹ atom⁻¹ across the whole range. The note says the cause of this offset was not investigated. (AlloyDBStage5.md)\n\nThe note also says the Nd₂Fe₁₄B slope of +15 is larger than any slope in the set. The authors add a post-hoc hypothesis: the two magnetic compounds (Fe₃Si, Fe₂B) have slopes of about +10 to +12, and a magnetic contribution on the CALPHAD side might explain this. The note explicitly labels this a hypothesis, not a finding, and says it would need a new pre-registration with more magnetic compounds. (AlloyDBStage5.md)",
+      "seconds": 6.5,
+      "sources": [
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Temperature calibration of the SISSO term (27 November 2026)",
+          "score": 3.322,
+          "start": "**Outcome: the correction is not adopted.** $\\alpha=+1.56$ J mol$^{-1}$ atom$^{-1}$ K$^{-1"
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Temperature calibration of the SISSO term (27 November 2026)",
+          "score": 2.4198,
+          "start": "# Temperature calibration of the SISSO term (27 November 2026)  **Question.** Does ${\\Delt"
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Temperature calibration of the SISSO term (27 November 2026)",
+          "score": 1.6359,
+          "start": "The $+15$ of Nd$_2$Fe$_{14}$B is larger than any slope in the set.  | Quantity | Slope (J "
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Temperature calibration of the SISSO term (27 November 2026)",
+          "score": 1.4196,
+          "start": "The note, the script and all inputs were hashed before the run (Section 8); the run verifi"
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Temperature calibration of the SISSO term (27 November 2026)",
+          "score": 1.3608,
+          "start": "**A hypothesis, not a finding.** The two magnetic compounds (Fe$_3$Si, Fe$_2$B) have slope"
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Limitations",
+          "score": 0.4568,
+          "start": "# Limitations  - **Binary competitors only.** The candidate energy is a DFT value and alre"
+        }
+      ]
+    },
+    {
+      "q": 12,
+      "question": "Why are 1450 K and 1600 K excluded from screening conclusions for Nd₂Fe₁₄B, and what were the outcomes of the La–Fe–Si driving-force descriptor test and the three τ₁/τ₂ re-optimisation attempts?",
+      "answer": "**1450 K and 1600 K:** The excerpts don't say these temperatures are excluded from screening conclusions, so I can't confirm that premise. In AlloyDBStage4.md, the Nd₂Fe₁₄B feasibility-threshold distribution covers all eight temperatures, including 1450 K and 1600 K. The spread is reported at 1600 K as 2.35 kJ, and the Conclusions cite the 1600 K width directly. The same file says the Fe–B choice dominates the spread from 1300 K upward, with shares of 67, 58, 56 and 66 % at 1300, 1375, 1450 and 1600 K. The file also notes that the loss of calorimetric constraint at high temperature widens the spread. So these temperatures are included and flagged as the least constrained, not excluded.\n\n**La–Fe–Si driving-force descriptor test:** This was inconclusive. In AlloyDBStage4B.md, the correlation between the driving-force descriptor and dark-phase area fractions from a suction-cast annealing series was Spearman ρ = −0.457. It had the predicted sign but did not reach the registered threshold of −0.5.\n\n**τ₁/τ₂ re-optimisation (AlloyDBStage4B.md):** All three variants were rejected, because none met its acceptance criteria.\n\n1. **Twelve corrections** (minimal regulariser; 24 equilibria, 17 training and 7 held out). The results were 90.2 % and 840 %. τ₁ fell from single-phase to 21 % of the equilibrium phase amount at La(Fe₁₁.₅Si₁.₅) and 1373 K, with 63 % fcc and 16 % LaSi₂.\n2. **Six constants** (regulariser weight 1000; the same 24 equilibria). The results were 98 % and 107.6 %. Criteria C3 and C4 held, but the variant was still rejected.\n3. **Three effective stoichiometric ternary phases** (LaFe₂Si₂, LaFeSi, LaFeSi₂) plus six τ constants (47 equilibria: 30 training, 17 held out). C1–C3 held, with losses of 32 % and 8 % of the prior baseline. C4 failed, because the fitted T-coefficients of the new phases were 19.6–26.4 against a bound of 10 J/(mol-atom·K). The held-out loss was 104 % (needed ≤ 95 %). The variant reproduced 3 of 47 equilibria, against 4 for the control and 2 for the frozen baseline, so it did not beat the control. The file also discloses that the pre-registration note for this variant was written after the run had started and after partial training losses had been seen.\n\nThe file concludes that the sign-corrected published τ₁/τ₂ parameters were kept and the thread was closed.",
+      "seconds": 7.2,
+      "sources": [
+        {
+          "source": "AlloyDBStage4B.md",
+          "section": "4. Attempted re-optimisation of τ₁ and τ₂",
+          "score": 1.2898,
+          "start": "Result: 90.2 % and 840 %, and τ₁ dropped from single-phase to 21 % of the equilibrium by p"
+        },
+        {
+          "source": "AlloyDBStage4B.md",
+          "section": "4. Attempted re-optimisation of τ₁ and τ₂",
+          "score": -0.1633,
+          "start": "# 4. Attempted re-optimisation of τ₁ and τ₂  The public equilibrium data of Niitsu and Kai"
+        },
+        {
+          "source": "AlloyDBStage4B.md",
+          "section": "Abstract",
+          "score": -0.5331,
+          "start": "# Abstract  Thermodynamic descriptions of La(Fe,Si)₁₃ magnetocaloric alloys exist as CALPH"
+        },
+        {
+          "source": "AlloyDBStage4.md",
+          "section": "Results / Distribution of the feasibility threshold",
+          "score": -0.6701,
+          "start": "00$ | $-6.33$ | $2.22$ | | 1600      | $-9.87$ | $-9.34$ | $-8.76$ | $-8.38$ | $-7.51$ | $"
+        },
+        {
+          "source": "AlloyDBStage4B.md",
+          "section": "4. Attempted re-optimisation of τ₁ and τ₂",
+          "score": -0.7583,
+          "start": "Rejected.  No variant met its criteria. The new-phase energies are effective fit values, n"
+        },
+        {
+          "source": "AlloyDBStage4.md",
+          "section": "Conclusions",
+          "score": -1.6944,
+          "start": "# Conclusions  Treating the open binary CALPHAD assessments of Nd–Fe–B as a population rat"
+        }
+      ]
+    },
+    {
+      "q": 13,
+      "question": "According to the Stage 5 Technical Note, is it established that missing magnetic terms in SISSO cause the +15 J/(mol·atom·K) slope drift seen in Nd₂Fe₁₄B?",
+      "answer": "No. The Stage 5 Technical Note does not establish that missing magnetic terms cause the slope drift in Nd₂Fe₁₄B. It explicitly labels the magnetic explanation as an untested hypothesis.\n\nWhat the note says:\n\n- **The drift itself is documented.** For Nd₂Fe₁₄B (mp-5182), the difference ΔG_f^SISSO − ΔG_f* grows with temperature by about +15 J mol⁻¹ atom⁻¹ K⁻¹ (AlloyDBStage5.md, Limitations). The slope of the SISSO term is +15.11 against +0.19 for the CALPHAD threshold, giving a margin slope of +14.92 (AlloyDBStage5.md, Temperature calibration section, table). These figures come from the 23 November run, which is not part of the frozen files.\n\n- **The physical cause is explicitly untested.** The Limitations section says the drift \"comes entirely from the temperature dependence of the SISSO term itself,\" but \"its physical cause is untested\" (AlloyDBStage5.md, Limitations).\n\n- **The magnetic idea is a hypothesis, not a finding.** The Temperature calibration section (27 November 2026) states: \"A magnetic contribution on the CALPHAD side that the SISSO temperature term does not contain would be one explanation. This was noticed after the result and rests on two compounds.\" It adds that testing it \"needs a new pre-registration with more magnetic compounds that have a CALPHAD description\" (AlloyDBStage5.md).\n\n- **The magnetic pattern is limited in support.** Fe₃Si and Fe₂B have slopes of about +10 to +12, and the seven non-magnetic compounds average −1.2. Nd₂Fe₁₄B points the same way, but the note treats this as a pattern from two compounds, observed after the fact (AlloyDBStage5.md).\n\n- **A global temperature correction did not fix it.** A pre-registered linear correction α = +1.56 J mol⁻¹ atom⁻¹ K⁻¹ was not adopted, since the MAE gain was only +0.003 against the required 1.5 kJ mol⁻¹ atom⁻¹. The note also says a reference-axis correction explains only about 1.6 of the 5.8 kJ mol⁻¹ atom⁻¹ margin at 800 K for Nd₂Fe₁₄B, and that α would reduce the Nd₂Fe₁₄B margin slope only from 14.92 to 13.36 (AlloyDBStage5.md).\n\nIn short, the note supports a magnetic explanation only as a candidate worth testing. Establishing it would require a new pre-registered study with more magnetic compounds that have CALPHAD descriptions.",
+      "seconds": 4.8,
+      "sources": [
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Temperature calibration of the SISSO term (27 November 2026)",
+          "score": 3.9732,
+          "start": "**Outcome: the correction is not adopted.** $\\alpha=+1.56$ J mol$^{-1}$ atom$^{-1}$ K$^{-1"
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Limitations",
+          "score": 3.239,
+          "start": "# Limitations  - **Binary competitors only.** The candidate energy is a DFT value and alre"
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Temperature calibration of the SISSO term (27 November 2026)",
+          "score": 2.9868,
+          "start": "**A hypothesis, not a finding.** The two magnetic compounds (Fe$_3$Si, Fe$_2$B) have slope"
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Temperature calibration of the SISSO term (27 November 2026)",
+          "score": 2.8706,
+          "start": "The $+15$ of Nd$_2$Fe$_{14}$B is larger than any slope in the set.  | Quantity | Slope (J "
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Temperature calibration of the SISSO term (27 November 2026)",
+          "score": 2.464,
+          "start": "# Temperature calibration of the SISSO term (27 November 2026)  **Question.** Does ${\\Delt"
+        },
+        {
+          "source": "AlloyDBStage5.md",
+          "section": "Temperature calibration of the SISSO term (27 November 2026)",
+          "score": 2.2941,
+          "start": "The note, the script and all inputs were hashed before the run (Section 8); the run verifi"
+        }
+      ]
+    },
+    {
+      "q": 14,
+      "question": "How well did the Protocol Paper's Nd–Fe–B and Al–Fe–Mn ensemble thresholds agree with new calorimetric measurements, and did both systems pass Gates G1–G3?",
+      "answer": "The excerpts don't contain a calorimetric comparison for either system, and they don't say whether Nd–Fe–B or Al–Fe–Mn passed Gates G1–G3.\n\n**Measurements:** The paper says it generates no new experimental data, and that \"in the first two systems the ensemble thresholds are not compared with measurements\" (AlloyDBStage4A.md, Introduction). The Limitations section repeats that the observables \"are not compared with measurements in the two informative systems\" (AlloyDBStage4A.md, Limitations). The excerpts never mention calorimetry for either system, so I can't say how well the thresholds agreed with any measurement.\n\n**Gates G1–G3:** Neither system was gated. The paper states that \"Nd–Fe–B and Al–Fe–Mn were computed before the gate procedure was adopted, so neither was gated.\" It also says the authors have not applied the gates to them afterwards, because \"criteria set after the results are known would not be a test,\" and they \"make no claim about whether they would pass\" (AlloyDBStage4A.md, Limitations). Only Ni–Mn–Sn and Cr–Fe–Ni had pre-registered gates, and in both the gate failed (AlloyDBStage4A.md, Introduction and Negative gates).\n\nThe excerpts do include some Al–Fe–Mn ensemble results, though none of them are gate outcomes or measurement comparisons:\n- About 54% of Al–Fe–Mn combinations survived the edge screening. The Ni–Mn–Sn section cites this as the reference point for its G1 bar.\n- The spread between combinations shrinks with temperature, from 1.53 to 0.26 kJ mol⁻¹. The full ternaries fall in the low tail of the ensemble, and binary-only ensembles underestimate the stabilisation of the competing assemblage by 0.04–0.2 kJ mol⁻¹.\n- A pre-run prediction of at most 24 distinct threshold values at 800 K was wrong; the run produced 31.",
+      "seconds": 5.5,
+      "sources": [
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Informative systems / Al–Fe–Mn (transfer to a system with many ordered phases)",
+          "score": 3.1157,
+          "start": "Restricting an edge to one model class can restrict it to one lineage as well.  The spread"
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Protocol / Observable",
+          "score": 2.439,
+          "start": "## Observable  The observable is one scalar per surviving combination. For Nd–Fe–B and Al–"
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Introduction",
+          "score": 2.2491,
+          "start": "The contribution is methodological. We generate no new experimental data, and in the first"
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Introduction",
+          "score": 2.1902,
+          "start": "# Introduction  Screening studies built on CALPHAD thermodynamics normally take one publis"
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Negative gates / Ni–Mn–Sn",
+          "score": 2.0145,
+          "start": "## Ni–Mn–Sn  **Question and design.** Does the ensemble median threshold at 1000 K correla"
+        },
+        {
+          "source": "AlloyDBStage4A.md",
+          "section": "Limitations",
+          "score": 1.9615,
+          "start": "# Limitations  - **Only two of the four systems were gated in advance.** Nd–Fe–B and Al–Fe"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+# Requires Python 3.12 (install separately, not via pip)
+llama-index
+llama-index-llms-anthropic
+# anthropic 2.x breaks llama-index-llms-anthropic 0.13.0 ("Cannot instantiate typing.Union")
+anthropic<2
+# Local LLM (also needs the Ollama app from ollama.com + `ollama pull llama3.2`)
+llama-index-llms-ollama
+# Keyword search (hybrid retrieval)
+llama-index-retrievers-bm25
+# Embeddings and reranker (run locally; models are downloaded from Hugging Face on first use)
+llama-index-embeddings-huggingface
+sentence-transformers
+torch
+python-dotenv
+# Evaluation (RAGAS) and the Gemini judge
+ragas
+datasets
+langchain-core
+google-genai
+matplotlib
+ipykernel
+# Web app
+streamlit
+pypdf
