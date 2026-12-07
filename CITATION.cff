@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "AlloyDB RAG Advisor"
+type: software
+version: "1.0.0"
+date-released: "2026-12-07"
+license: MIT
+repository-code: "https://github.com/iliya-radulov/alloydb-rag-advisor"
+url: "https://iliya-radulov.github.io/"
+authors:
+  - family-names: Radulov
+    given-names: Iliya Angelov
+    # orcid: "https://orcid.org/0000-0000-0000-0000"   # add yours if you have one
+abstract: >-
+  A retrieval-augmented literature advisor (hybrid BM25 + dense retrieval with a
+  cross-encoder reranker, Streamlit app, local models through Ollama) over the
+  author's open Zenodo drafts on alloy synthesis, XRD/VSM/SEM characterization,
+  CALPHAD ensembles and SISSO screening, with a logged RAGAS evaluation using
+  cross-family judges. The evaluation is small (14 questions, one frozen run)
+  and its differences are directional, not statistically significant.
+  Development was assisted by AI tools (Claude by Anthropic, Gemini by Google);
+  the author is responsible for the content.
+keywords:
+  - retrieval-augmented generation
+  - RAG evaluation
+  - RAGAS
+  - materials science
+  - literature search

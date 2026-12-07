@@ -98,6 +98,8 @@ The answers of Claude, Llama and the other models stored in the result files are
 
 **Built with Llama.** Llama 3.2 is licensed under the [Llama 3.2 Community License](https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/LICENSE), Copyright © Meta Platforms, Inc. All Rights Reserved. Use of Llama must follow Meta's [Acceptable Use Policy](https://www.llama.com/llama3_2/use-policy). This repository does not contain the Llama model; it only stores answers that Llama 3.2 produced in the benchmark.
 
+**Developed with AI assistance:** Claude (Anthropic; Sonnet 5.5 and others) and Gemini (Google; Gemini 4 family, including Neon) were used through an IDE assistant and chat. Exact model versions varied between sessions and were not logged per change. The author reviewed and is responsible for all content. Evaluation judges: Gemini 3.5 Flash Lite, Claude Sonnet and Claude Haiku.
+
 ## Licence
 
 - **Code:** MIT, see [`LICENSE`](LICENSE).
